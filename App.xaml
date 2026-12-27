@@ -1,0 +1,11 @@
+<Application x:Class="Optimizador.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Panel" Color="#202735"/>
+    <Style TargetType="Window"><Setter Property="Background" Value="#131923"/><Setter Property="Foreground" Value="#E8EDF5"/></Style>
+    <Style TargetType="Button"><Setter Property="Background" Value="#3276D2"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="12,8"/><Setter Property="Margin" Value="3"/></Style>
+    <Style TargetType="TextBox"><Setter Property="Background" Value="#202735"/><Setter Property="Foreground" Value="#E8EDF5"/><Setter Property="Padding" Value="6"/><Setter Property="Margin" Value="3"/></Style>
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#E8EDF5"/><Setter Property="Margin" Value="3"/></Style>
+    <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#E8EDF5"/><Setter Property="Margin" Value="5"/></Style>
+    <Style TargetType="TabItem"><Setter Property="Padding" Value="12,7"/></Style>
+  </Application.Resources>
+</Application>
