@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Optimizador.Models;
+using Optimizador.Services;
 namespace Optimizador.ViewModels;
 public class MainViewModel : INotifyPropertyChanged
 {
@@ -20,7 +21,7 @@ public class MainViewModel : INotifyPropertyChanged
     public bool AndroidReady { get => androidReady; set { androidReady = value; Changed(); } }
     public string SelectedGame { get => selectedGame; set { selectedGame = value; Changed(); } }
     public string AndroidState { get => androidState; set { androidState = value; Changed(); } }
-    public ObservableCollection<string> Games { get; } = [];
+    public ObservableCollection<GameChoice> Games { get; } = [];
     private string advancedKey = "", advancedValue = "";
     public string AdvancedKey { get => advancedKey; set { advancedKey = value; Changed(); } }
     public string AdvancedValue { get => advancedValue; set { advancedValue = value; Changed(); } }

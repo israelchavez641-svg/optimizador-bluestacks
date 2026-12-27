@@ -36,7 +36,10 @@ public partial class MainWindow : Window
     private void Navigate(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (Sections != null && Navigation != null && Navigation.SelectedIndex >= 0)
+        {
             Sections.SelectedIndex = Navigation.SelectedIndex;
+            if (IsLoaded && Navigation.SelectedIndex == 2) _ = RefreshGameChoices(vm.Instance);
+        }
     }
     private void Guard(Action action)
     {
@@ -177,16 +180,35 @@ public partial class MainWindow : Window
         catch (Exception ex) { vm.Record("Error Android: " + ex.Message); }
         finally { vm.AndroidReady = true; }
     }
-    private async void DetectGames(object sender, RoutedEventArgs e) => await AndroidAction(async () =>
+    private int gameRefreshVersion;
+    private async Task RefreshGameChoices(string instance)
     {
-        vm.Games.Clear(); vm.SelectedGame = ""; vm.AndroidState = "Comprobando conexión…";
-        var packages = await AndroidPerformanceService.Detect(vm.ConfigPath, vm.Instance);
-        foreach (var package in packages) vm.Games.Add(package);
-        vm.SelectedGame = vm.Games.FirstOrDefault() ?? "";
-        return vm.AndroidState = $"Conectado. Juegos detectados: {packages.Length}";
-    });
-    private async void LaunchGame(object sender, RoutedEventArgs e) =>
-        await AndroidAction(() => AndroidPerformanceService.Launch(vm.ConfigPath, vm.Instance, vm.SelectedGame));
+        int version = ++gameRefreshVersion;
+        vm.AndroidState = "Buscando accesos directos de BlueStacks…";
+        try
+        {
+            var games = await Task.Run(() => BlueStacksLauncherService.Discover(instance));
+            if (version != gameRefreshVersion) return;
+            vm.Games.Clear(); vm.SelectedGame = "";
+            foreach (var game in games) vm.Games.Add(game);
+            vm.SelectedGame = games.FirstOrDefault()?.Package ?? "";
+            vm.AndroidState = games.Any(g => g.HasShortcut)
+                ? $"Acceso directo encontrado para {instance}. Selecciona el juego para abrirlo."
+                : $"Sin accesos directos para {instance}. Puedes elegir un juego instalado en esa instancia.";
+        }
+        catch (Exception ex)
+        {
+            if (version == gameRefreshVersion) vm.AndroidState = "No se pudo localizar BlueStacks: " + ex.Message;
+        }
+    }
+    private async void GameInstanceChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (IsLoaded && e.AddedItems.Count > 0 && e.AddedItems[0] is string instance)
+            await RefreshGameChoices(instance);
+    }
+    private async void DetectGames(object sender, RoutedEventArgs e) => await RefreshGameChoices(vm.Instance);
+    private void LaunchGame(object sender, RoutedEventArgs e) => Guard(() =>
+        vm.Record(BlueStacksLauncherService.Launch(vm.ConfigPath, vm.Instance, vm.SelectedGame)));
     private async void CompileGame(object sender, RoutedEventArgs e) =>
         await AndroidAction(() => AndroidPerformanceService.Compile(vm.ConfigPath, vm.Instance, vm.SelectedGame));
     private async void DisableAnimations(object sender, RoutedEventArgs e) =>

@@ -1,4 +1,4 @@
-# Optimizador BlueStacks 2.0
+# Optimizador BlueStacks 2.0.1
 
 Aplicación de escritorio C# y WPF para Windows 10/11 x64. Configura opciones de rendimiento existentes de BlueStacks 5 y ofrece herramientas para Free Fire y Free Fire MAX.
 
@@ -19,7 +19,8 @@ Los scripts se encuentran en `scripts/` y los recursos gráficos en `Assets/`.
 3. Use **Cerrar BlueStacks** antes de aplicar. Si el cierre normal falla, la aplicación ofrece un cierre forzado con confirmación. Detener el servicio o escribir la configuración puede requerir ejecutar la aplicación como administrador.
 4. Pulse **Aplicar cambios**. Se guarda una copia previa. En Backups y logs puede restaurarla.
 5. En Monitor puede activar el watchdog, ajustar la preferencia de GPU y elegir un plan de energía. El watchdog restaura prioridad, afinidad y ahorro de energía al desactivarse o al cerrar el reproductor. El plan activado se restaura al cerrar BlueStacks o la aplicación.
-6. En Free Fire, con una instancia que ya tenga ADB disponible, detecte el juego y use las acciones de inicio, compilación ART, animaciones o caché. La limpieza de caché de Android puede afectar otras aplicaciones. Las animaciones originales se guardan antes de modificarse.
+6. En Free Fire, seleccione la instancia. La aplicación busca accesos directos de BlueStacks en el escritorio y el menú Inicio. Elija Free Fire o Free Fire MAX y pulse **Abrir juego**. La apertura usa el reproductor de BlueStacks y la instancia seleccionada. Si no hay acceso directo, puede seleccionar manualmente un juego instalado.
+7. Las acciones adicionales de Android requieren una conexión ADB previamente disponible. La limpieza de caché puede afectar otras aplicaciones. Las animaciones originales se guardan antes de modificarse.
 7. Active gráficos Ultra o Máximo y FPS altos dentro del juego cuando estén disponibles.
 
 Las copias se guardan en `%LOCALAPPDATA%\OptimizadorBlueStacks`. Los temporales antiguos se archivan sin borrar datos de usuario. La restauración de temporales recupera la copia más reciente sin sobrescribir archivos existentes.

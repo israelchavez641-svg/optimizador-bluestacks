@@ -25,7 +25,7 @@
         <StackPanel Grid.Row="2">
           <Border Height="1" Background="{StaticResource Line}" Margin="0,0,0,12"/>
           <TextBlock Text="Windows · x64" Style="{StaticResource Caption}"/>
-          <TextBlock Text="Versión 2.0" Style="{StaticResource Caption}" FontSize="12" Margin="0,3,0,0"/>
+          <TextBlock Text="Versión 2.0.1" Style="{StaticResource Caption}" FontSize="12" Margin="0,3,0,0"/>
         </StackPanel>
       </Grid>
     </Border>
@@ -94,10 +94,10 @@
             <Border Style="{StaticResource Card}"><StackPanel>
               <TextBlock Text="Conexión de juego" Style="{StaticResource CardTitle}"/>
               <TextBlock Text="Instancia" Style="{StaticResource Caption}"/>
-              <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding Instance}"/>
+              <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding Instance}" SelectionChanged="GameInstanceChanged"/>
               <TextBlock Text="{Binding AndroidState}" Style="{StaticResource Caption}" Margin="0,0,0,10"/>
-              <Button Content="Detectar juegos" HorizontalAlignment="Left" Click="DetectGames"/>
-              <ComboBox ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}"/>
+              <Button Content="Buscar accesos de BlueStacks" HorizontalAlignment="Left" Click="DetectGames"/>
+              <ComboBox ItemsSource="{Binding Games}" DisplayMemberPath="Name" SelectedValuePath="Package" SelectedValue="{Binding SelectedGame, Mode=TwoWay}"/>
               <WrapPanel><Button Content="Abrir juego" Style="{StaticResource PrimaryButton}" Click="LaunchGame"/><Button Content="Optimizar ART" Click="CompileGame"/></WrapPanel>
             </StackPanel></Border>
             <Border Style="{StaticResource Card}"><StackPanel>
