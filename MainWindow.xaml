@@ -1,88 +1,164 @@
-<Window x:Class="Optimizador.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Optimizador BlueStacks" Width="960" Height="700" MinWidth="760" MinHeight="540">
-  <DockPanel Margin="18">
-    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
-      <TextBlock Text="Optimizador BlueStacks" FontSize="27" FontWeight="SemiBold"/>
-      <TextBlock Text="Rendimiento · Windows 10 / 11" Foreground="#9DAFC7"/>
-    </StackPanel>
-    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Foreground="#AFC8ED" Margin="3,10,3,0"/>
-    <TabControl x:Name="Sections" Background="#202735" BorderBrush="#39465A" Foreground="#172030">
-      <TabItem Header="Inicio">
-        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="18" Background="#202735">
-          <TextBlock Text="Diagnóstico del equipo" FontSize="21" FontWeight="SemiBold"/>
-          <TextBlock Text="{Binding Hardware}" TextWrapping="Wrap" Margin="4,12"/>
-          <TextBlock Text="Archivo de configuración"/>
-          <TextBox Text="{Binding ConfigPath, UpdateSourceTrigger=PropertyChanged}"/>
-          <WrapPanel><Button Content="Buscar archivo" Click="Browse"/><Button Content="Detectar instancias" Click="Detect"/></WrapPanel>
-          <TextBlock Text="Instancia"/>
-          <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding Instance}" Padding="6"/>
-          <Button Content="Optimizar todo · vista previa" HorizontalAlignment="Left" Click="AutoPreview"/>
-          <TextBlock Text="Cierre BlueStacks antes de aplicar cambios. Los FPS dependen del equipo y del juego." TextWrapping="Wrap"/>
-          <Button Content="Actualizar diagnóstico" HorizontalAlignment="Left" Click="Hardware"/>
-        </StackPanel></ScrollViewer>
-      </TabItem>
-      <TabItem Header="Ajustes">
-        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="18" Background="#202735">
-          <TextBlock Text="Configuración por instancia" FontSize="21" FontWeight="SemiBold"/>
-          <TextBlock Text="Instancia"/>
-          <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding Instance}" Padding="6"/>
-          <TextBlock Text="CPU (núcleos virtuales)"/>
-          <TextBox Text="{Binding Cores, UpdateSourceTrigger=PropertyChanged}"/>
-          <TextBlock Text="RAM (MB)"/>
-          <TextBox Text="{Binding Ram, UpdateSourceTrigger=PropertyChanged}"/>
-          <TextBlock Text="FPS objetivo"/>
-          <ComboBox ItemsSource="{Binding FpsOptions}" SelectedItem="{Binding Fps}" Padding="6"/>
-          <TextBlock Text="Ajuste avanzado opcional · clave existente"/>
-          <WrapPanel><Button Content="Cargar claves" Click="LoadAdvanced"/></WrapPanel>
-          <ComboBox ItemsSource="{Binding AdvancedKeys}" SelectedItem="{Binding AdvancedKey}" Padding="6"/>
-          <TextBox Text="{Binding AdvancedValue, UpdateSourceTrigger=PropertyChanged}"/>
-          <WrapPanel><Button Content="Vista previa" Click="Preview"/><Button Content="Cerrar BlueStacks" Click="CloseBlueStacks"/><Button Content="Aplicar cambios" Click="Apply"/></WrapPanel>
-          <TextBox Text="{Binding Diff}" IsReadOnly="True" AcceptsReturn="True" Height="170" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
-        </StackPanel></ScrollViewer>
-      </TabItem>
-      <TabItem Header="Free Fire">
-        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="18" Background="#202735" IsEnabled="{Binding AndroidReady}">
-          <TextBlock Text="Ajustes dentro del juego" FontSize="21" FontWeight="SemiBold"/>
-          <TextBlock Text="Instancia seleccionada en Inicio"/>
-          <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding Instance}" Padding="6"/>
-          <TextBlock Text="{Binding AndroidState}" TextWrapping="Wrap"/>
-          <Button Content="Detectar juegos" HorizontalAlignment="Left" Click="DetectGames"/>
-          <ComboBox ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}" Padding="6"/>
-          <WrapPanel><Button Content="Abrir juego" Click="LaunchGame"/><Button Content="Optimizar ART" Click="CompileGame"/></WrapPanel>
-          <WrapPanel><Button Content="Desactivar animaciones" Click="DisableAnimations"/><Button Content="Restaurar animaciones" Click="RestoreAnimations"/></WrapPanel>
-          <Button Content="Liberar caché Android" HorizontalAlignment="Left" Click="TrimCache"/>
-          <TextBlock Text="ADB debe estar disponible previamente en la instancia. La limpieza puede afectar cachés de otras aplicaciones." TextWrapping="Wrap"/>
-          <TextBlock Text="Comprueba estas opciones en Free Fire o Free Fire MAX." TextWrapping="Wrap"/>
-          <CheckBox Content="Gráficos en Ultra o Máximo, si está disponible"/>
-          <CheckBox Content="FPS altos activados"/>
-          <CheckBox Content="Frecuencia del monitor comprobada"/>
-          <TextBlock Text="La disponibilidad de 120 FPS depende de la versión del juego, el perfil y el hardware." TextWrapping="Wrap" Margin="4,12"/>
-        </StackPanel></ScrollViewer>
-      </TabItem>
-      <TabItem Header="Monitor">
-        <StackPanel Margin="18" Background="#202735">
-          <TextBlock Text="Monitor en tiempo real" FontSize="21" FontWeight="SemiBold"/>
-          <TextBlock Text="{Binding Metrics}" TextWrapping="Wrap" Margin="4,12"/>
-          <CheckBox Content="Modo Watchdog · prioridad alta" Checked="WatchdogOn" Unchecked="WatchdogOff"/>
-          <CheckBox Content="Ajustar ahorro de energía del proceso" IsChecked="{Binding TunePower}"/>
-          <CheckBox Content="Activar plan de alto rendimiento al iniciar BlueStacks" IsChecked="{Binding WatchPower}"/>
-          <TextBlock Text="Afinidad opcional · número de hilos, 0 conserva la original"/>
-          <TextBox Text="{Binding Affinity, UpdateSourceTrigger=PropertyChanged}"/>
-          <TextBlock Text="El monitor comprueba BlueStacks cada dos segundos."/>
-          <WrapPanel><Button Content="GPU de alto rendimiento" Click="Gpu"/><Button Content="Plan de alto rendimiento" Click="Power"/></WrapPanel>
-          <WrapPanel><Button Content="Plan máximo rendimiento" Click="UltimatePower"/><Button Content="Liberar memoria secundaria" Click="TrimMemory"/></WrapPanel>
+<Window x:Class="Optimizador.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Optimizador BlueStacks"
+        Icon="Assets/brand.png" Width="1080" Height="760" MinWidth="850" MinHeight="580"
+        Background="{StaticResource Canvas}" Foreground="{StaticResource Text}" FontFamily="Segoe UI" FontSize="14"
+        WindowStartupLocation="CenterScreen">
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="218"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Border Grid.Column="0" Background="{StaticResource Sidebar}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+      <Grid Margin="16,22,16,18">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel>
+          <Image Source="Assets/brand.png" Width="52" Height="52" HorizontalAlignment="Left"/>
+          <TextBlock Text="Optimizador" FontSize="22" FontWeight="SemiBold" Margin="0,8,0,0"/>
+          <TextBlock Text="BlueStacks" FontSize="17" Foreground="{StaticResource Accent}"/>
         </StackPanel>
-      </TabItem>
-      <TabItem Header="Backups y logs">
-        <DockPanel Margin="18" Background="#202735">
-          <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Historial de copias" FontSize="21" FontWeight="SemiBold"/>
-            <ListBox ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}" DisplayMemberPath="Created" Height="95"/>
-            <WrapPanel><Button Content="Restaurar selección" Click="Restore"/><Button Content="Actualizar" Click="RefreshBackups"/><Button Content="Exportar log" Click="Export"/></WrapPanel>
-            <WrapPanel><Button Content="Archivar temporales antiguos" Click="CleanTemp"/><Button Content="Restaurar temporales" Click="RestoreTemp"/></WrapPanel>
-          </StackPanel>
-          <TextBox Text="{Binding Log}" IsReadOnly="True" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
-        </DockPanel>
-      </TabItem>
-    </TabControl>
-  </DockPanel>
+        <ListBox x:Name="Navigation" Grid.Row="1" Margin="0,30,0,0" VerticalAlignment="Top" Background="Transparent" BorderThickness="0"
+                 ItemContainerStyle="{StaticResource NavItem}"
+                 SelectedIndex="0" SelectionChanged="Navigate">
+          <ListBoxItem Content="01   Inicio"/>
+          <ListBoxItem Content="02   Ajustes"/>
+          <ListBoxItem Content="03   Free Fire"/>
+          <ListBoxItem Content="04   Monitor"/>
+          <ListBoxItem Content="05   Copias y logs"/>
+        </ListBox>
+        <StackPanel Grid.Row="2">
+          <Border Height="1" Background="{StaticResource Line}" Margin="0,0,0,12"/>
+          <TextBlock Text="Windows · x64" Style="{StaticResource Caption}"/>
+          <TextBlock Text="Versión 2.0" Style="{StaticResource Caption}" FontSize="12" Margin="0,3,0,0"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid Grid.Column="1" Margin="26,22,26,14">
+      <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <TabControl x:Name="Sections" SelectedIndex="0" Background="Transparent" BorderThickness="0">
+        <TabControl.Template><ControlTemplate TargetType="TabControl">
+          <ContentPresenter ContentSource="SelectedContent" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+        </ControlTemplate></TabControl.Template>
+        <TabItem Header="Inicio">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,10,0">
+              <TextBlock Text="Panel principal" Style="{StaticResource PageTitle}"/>
+              <TextBlock Text="Diagnóstico y configuración de tu instancia." Style="{StaticResource Caption}" Margin="0,0,0,20"/>
+              <Border Style="{StaticResource Card}"><StackPanel>
+                <TextBlock Text="Hardware del equipo" Style="{StaticResource CardTitle}"/>
+                <TextBlock Text="{Binding Hardware}" TextWrapping="Wrap" LineHeight="24" Margin="0,0,0,12"/>
+                <Button Content="Actualizar diagnóstico" HorizontalAlignment="Left" Click="Hardware"/>
+              </StackPanel></Border>
+              <Border Style="{StaticResource Card}"><StackPanel>
+                <TextBlock Text="BlueStacks 5" Style="{StaticResource CardTitle}"/>
+                <TextBlock Text="Archivo de configuración" Style="{StaticResource Caption}"/>
+                <TextBox Text="{Binding ConfigPath, UpdateSourceTrigger=PropertyChanged}"/>
+                <WrapPanel><Button Content="Buscar archivo" Click="Browse"/><Button Content="Detectar instancias" Click="Detect"/></WrapPanel>
+                <TextBlock Text="Instancia" Style="{StaticResource Caption}"/>
+                <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding Instance}"/>
+                <Button Content="Optimizar todo · vista previa" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="AutoPreview"/>
+                <TextBlock Text="Revisa los cambios antes de aplicarlos. Los FPS dependen del equipo y del juego." Style="{StaticResource Caption}"/>
+              </StackPanel></Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Header="Ajustes">
+          <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,10,0">
+            <TextBlock Text="Ajustes de instancia" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Configura recursos y revisa las diferencias." Style="{StaticResource Caption}" Margin="0,0,0,20"/>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <TextBlock Text="Recursos" Style="{StaticResource CardTitle}"/>
+              <TextBlock Text="Instancia" Style="{StaticResource Caption}"/>
+              <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding Instance}"/>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel><TextBlock Text="CPU virtual" Style="{StaticResource Caption}"/><TextBox Text="{Binding Cores, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                <StackPanel Grid.Column="2"><TextBlock Text="RAM (MB)" Style="{StaticResource Caption}"/><TextBox Text="{Binding Ram, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                <StackPanel Grid.Column="4"><TextBlock Text="FPS objetivo" Style="{StaticResource Caption}"/><ComboBox ItemsSource="{Binding FpsOptions}" SelectedItem="{Binding Fps}"/></StackPanel>
+              </Grid>
+            </StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <TextBlock Text="Gráficos avanzados" Style="{StaticResource CardTitle}"/>
+              <TextBlock Text="Selecciona una clave existente y escribe un valor compatible." Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+              <Button Content="Cargar claves" HorizontalAlignment="Left" Click="LoadAdvanced"/>
+              <ComboBox ItemsSource="{Binding AdvancedKeys}" SelectedItem="{Binding AdvancedKey}"/>
+              <TextBox Text="{Binding AdvancedValue, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <TextBlock Text="Vista previa" Style="{StaticResource CardTitle}"/>
+              <TextBox Text="{Binding Diff}" IsReadOnly="True" AcceptsReturn="True" Height="125" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
+              <WrapPanel><Button Content="Vista previa" Click="Preview"/><Button Content="Cerrar BlueStacks" Click="CloseBlueStacks"/><Button Content="Aplicar cambios" Style="{StaticResource PrimaryButton}" Click="Apply"/></WrapPanel>
+            </StackPanel></Border>
+          </StackPanel></ScrollViewer>
+        </TabItem>
+        <TabItem Header="Free Fire">
+          <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,10,0" IsEnabled="{Binding AndroidReady}">
+            <TextBlock Text="Free Fire" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Herramientas para el juego y Android." Style="{StaticResource Caption}" Margin="0,0,0,20"/>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <TextBlock Text="Conexión de juego" Style="{StaticResource CardTitle}"/>
+              <TextBlock Text="Instancia" Style="{StaticResource Caption}"/>
+              <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding Instance}"/>
+              <TextBlock Text="{Binding AndroidState}" Style="{StaticResource Caption}" Margin="0,0,0,10"/>
+              <Button Content="Detectar juegos" HorizontalAlignment="Left" Click="DetectGames"/>
+              <ComboBox ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}"/>
+              <WrapPanel><Button Content="Abrir juego" Style="{StaticResource PrimaryButton}" Click="LaunchGame"/><Button Content="Optimizar ART" Click="CompileGame"/></WrapPanel>
+            </StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <TextBlock Text="Android" Style="{StaticResource CardTitle}"/>
+              <WrapPanel><Button Content="Desactivar animaciones" Click="DisableAnimations"/><Button Content="Restaurar animaciones" Click="RestoreAnimations"/></WrapPanel>
+              <Button Content="Liberar caché Android" HorizontalAlignment="Left" Click="TrimCache"/>
+              <TextBlock Text="ADB debe estar disponible previamente. La limpieza puede afectar otras aplicaciones." Style="{StaticResource Caption}"/>
+            </StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <TextBlock Text="Checklist dentro del juego" Style="{StaticResource CardTitle}"/>
+              <CheckBox Content="Gráficos en Ultra o Máximo, si está disponible"/>
+              <CheckBox Content="FPS altos activados"/>
+              <CheckBox Content="Frecuencia del monitor comprobada"/>
+              <TextBlock Text="Los 120 FPS dependen del hardware y de la versión del juego." Style="{StaticResource Caption}"/>
+            </StackPanel></Border>
+          </StackPanel></ScrollViewer>
+        </TabItem>
+        <TabItem Header="Monitor">
+          <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,10,0">
+            <TextBlock Text="Monitor en vivo" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Métricas del reproductor cada dos segundos." Style="{StaticResource Caption}" Margin="0,0,0,20"/>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <TextBlock Text="Actividad" Style="{StaticResource CardTitle}"/>
+              <TextBlock Text="{Binding Metrics}" TextWrapping="Wrap" LineHeight="24"/>
+            </StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <TextBlock Text="Watchdog" Style="{StaticResource CardTitle}"/>
+              <CheckBox Content="Activar prioridad alta automáticamente" Checked="WatchdogOn" Unchecked="WatchdogOff"/>
+              <CheckBox Content="Ajustar ahorro de energía del proceso" IsChecked="{Binding TunePower}"/>
+              <CheckBox Content="Activar plan de alto rendimiento al iniciar BlueStacks" IsChecked="{Binding WatchPower}"/>
+              <TextBlock Text="Afinidad opcional · 0 conserva la original" Style="{StaticResource Caption}"/>
+              <TextBox Text="{Binding Affinity, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <TextBlock Text="Windows" Style="{StaticResource CardTitle}"/>
+              <WrapPanel><Button Content="GPU de alto rendimiento" Click="Gpu"/><Button Content="Plan alto rendimiento" Click="Power"/></WrapPanel>
+              <WrapPanel><Button Content="Plan máximo rendimiento" Click="UltimatePower"/><Button Content="Liberar memoria secundaria" Click="TrimMemory"/></WrapPanel>
+            </StackPanel></Border>
+          </StackPanel></ScrollViewer>
+        </TabItem>
+        <TabItem Header="Copias y logs">
+          <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,10,0">
+            <TextBlock Text="Copias y registros" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Recuperación de cambios y actividad de la aplicación." Style="{StaticResource Caption}" Margin="0,0,0,20"/>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <TextBlock Text="Historial de copias" Style="{StaticResource CardTitle}"/>
+              <ListBox ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}" DisplayMemberPath="Created" Height="100" Background="#111D2E" Foreground="{StaticResource Text}" Margin="0,0,0,12"/>
+              <WrapPanel><Button Content="Restaurar selección" Click="Restore"/><Button Content="Actualizar" Click="RefreshBackups"/></WrapPanel>
+              <WrapPanel><Button Content="Archivar temporales" Click="CleanTemp"/><Button Content="Restaurar temporales" Click="RestoreTemp"/></WrapPanel>
+            </StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <TextBlock Text="Registro" Style="{StaticResource CardTitle}"/>
+              <TextBox Text="{Binding Log}" IsReadOnly="True" AcceptsReturn="True" Height="150" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
+              <Button Content="Exportar log" HorizontalAlignment="Left" Click="Export"/>
+            </StackPanel></Border>
+          </StackPanel></ScrollViewer>
+        </TabItem>
+      </TabControl>
+      <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,12,0,0">
+        <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" FontSize="12"/>
+      </Border>
+    </Grid>
+  </Grid>
 </Window>

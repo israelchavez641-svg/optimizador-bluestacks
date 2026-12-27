@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using Microsoft.Win32;
 using Optimizador.Models;
 
@@ -51,6 +52,17 @@ public static class WindowsServices
         var m = new MemoryStatus { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
         GlobalMemoryStatusEx(ref m);
         var ac = GetSystemPowerStatus(out var p) ? p.ACLineStatus : (byte)255;
+        try
+        {
+            using var stream = typeof(WindowsServices).Assembly.GetManifestResourceStream("Optimizador.Hardware.ps1")
+                ?? throw new IOException("Diagnóstico no disponible.");
+            using var reader = new StreamReader(stream);
+            var json = Run("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", reader.ReadToEnd());
+            var hardware = JsonSerializer.Deserialize<HardwareReport>(json) ?? throw new IOException("Diagnóstico inválido.");
+            return new(hardware.Cpu, hardware.Cores, Environment.ProcessorCount, (long)(m.TotalPhysical / 1048576),
+                hardware.Gpus, DisplayService.Primary(), ac == 1 ? "Corriente" : ac == 0 ? "Batería" : "No disponible", hardware.Virtualization);
+        }
+        catch { }
         var cpu = Query("Win32_Processor", "Name");
         var gpu = Query("Win32_VideoController", "Name");
         var coreCounts = Query("Win32_Processor", "NumberOfCores").Split(" / ");
@@ -62,6 +74,7 @@ public static class WindowsServices
             virtualization.Contains("True", StringComparison.OrdinalIgnoreCase) ? "Activa" :
             virtualization.Contains("False", StringComparison.OrdinalIgnoreCase) ? "No disponible en firmware" : "No disponible");
     }
+    private sealed record HardwareReport(string Cpu, int Cores, string Gpus, string Virtualization);
     public static string? FindConfig()
     {
         var candidates = new List<string>();

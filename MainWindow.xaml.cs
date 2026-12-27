@@ -26,11 +26,17 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Sections.SelectedIndex = 0;
         DataContext = vm;
         vm.ConfigPath = WindowsServices.FindConfig() ?? "";
         Loaded += (_, _) => { RefreshHardware(); Detect(null!, null!); Refresh(); timer.Start(); };
         timer.Tick += (_, _) => Guard(Tick);
         Closed += (_, _) => { timer.Stop(); tuning.Restore(); Guard(RestorePower); };
+    }
+    private void Navigate(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (Sections != null && Navigation != null && Navigation.SelectedIndex >= 0)
+            Sections.SelectedIndex = Navigation.SelectedIndex;
     }
     private void Guard(Action action)
     {
@@ -64,7 +70,7 @@ public partial class MainWindow : Window
         int ram = (int)Math.Clamp(available / 2 / 256 * 256, 1024, 16384);
         vm.Cores = cores.ToString(); vm.Ram = ram.ToString(); vm.Fps = 120;
         MakePreview(true);
-        Sections.SelectedIndex = 1;
+        Navigation.SelectedIndex = 1;
     });
     private void Preview(object sender, RoutedEventArgs e) => Guard(() => MakePreview());
     private void LoadAdvanced(object sender, RoutedEventArgs e) => Guard(() =>

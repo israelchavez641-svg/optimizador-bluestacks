@@ -1,10 +1,16 @@
-# Optimizador BlueStacks
+# Optimizador BlueStacks 2.0
 
 Aplicación de escritorio C# y WPF para Windows 10/11 x64. Configura opciones de rendimiento existentes de BlueStacks 5 y ofrece herramientas para Free Fire y Free Fire MAX.
 
 ## Descargar
 
-Descargue `downloads/Optimizador.exe` desde GitHub. Es un ejecutable autónomo de 64 bits con .NET incluido. Windows puede solicitar confirmación al abrir un ejecutable descargado. Revise el código fuente si desea comprobar su contenido.
+Descargue `Optimizador.exe` desde [Releases](https://github.com/israelchavez641-svg/optimizador-bluestacks/releases). También está disponible en `downloads/Optimizador.exe`. Es un ejecutable autónomo de 64 bits con .NET incluido. Windows puede solicitar confirmación al abrir un ejecutable descargado. Revise el código fuente si desea comprobar su contenido.
+
+## Interfaz y tecnologías
+
+La versión 2.0 incorpora navegación lateral, tarjetas, controles visuales y un icono propio. C# y WPF gestionan la aplicación de escritorio. PowerShell realiza el diagnóstico de hardware y automatiza la compilación y la generación del icono. XAML define la interfaz.
+
+Los scripts se encuentran en `scripts/` y los recursos gráficos en `Assets/`.
 
 ## Uso
 
@@ -27,6 +33,8 @@ dotnet build -c Release
 dotnet run -c Release
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o publish
 ```
+
+También puede ejecutar `& .\scripts\Build.ps1`. Para regenerar el icono ejecute `& .\scripts\Build-Brand.ps1` antes de compilar.
 
 Prueba del editor de configuración
 
