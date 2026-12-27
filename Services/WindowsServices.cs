@@ -26,7 +26,14 @@ public static class WindowsServices
         try
         {
             var result = Run("nvidia-smi.exe", "--query-gpu=name,utilization.gpu,temperature.gpu", "--format=csv,noheader,nounits").Trim();
-            return result.Length == 0 ? "No disponible" : result;
+            if (result.Length > 0) return result;
+        }
+        catch { }
+        try
+        {
+            var result = Run("powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                "$v = Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -ErrorAction Stop | Where-Object { $_.Name -match 'engtype_3D' } | Group-Object { $_.Name -replace '^pid_[0-9]+_', '' } | ForEach-Object { ($_.Group | Measure-Object UtilizationPercentage -Sum).Sum }; if ($v) { [Math]::Min(100, ($v | Measure-Object -Maximum).Maximum) }").Trim();
+            return result.Length > 0 ? "Motor 3D: " + result + "%" : "No disponible";
         }
         catch { return "No disponible"; }
     }
@@ -46,12 +53,14 @@ public static class WindowsServices
         var ac = GetSystemPowerStatus(out var p) ? p.ACLineStatus : (byte)255;
         var cpu = Query("Win32_Processor", "Name");
         var gpu = Query("Win32_VideoController", "Name");
-        var width = Query("Win32_VideoController", "CurrentHorizontalResolution");
-        var height = Query("Win32_VideoController", "CurrentVerticalResolution");
-        var hz = Query("Win32_VideoController", "CurrentRefreshRate");
-        return new(cpu.Length > 0 ? cpu : "No disponible", Environment.ProcessorCount, (long)(m.TotalPhysical / 1048576),
-            gpu.Length > 0 ? gpu : "No disponible", $"{width} × {height} · {hz} Hz",
-            ac == 1 ? "Corriente" : ac == 0 ? "Batería" : "No disponible");
+        var coreCounts = Query("Win32_Processor", "NumberOfCores").Split(" / ");
+        int cores = coreCounts.Select(s => int.TryParse(s, out var n) ? n : 0).Sum();
+        var virtualization = Query("Win32_Processor", "VirtualizationFirmwareEnabled");
+        return new(cpu.Length > 0 ? cpu : "No disponible", cores, Environment.ProcessorCount, (long)(m.TotalPhysical / 1048576),
+            gpu.Length > 0 ? gpu : "No disponible", DisplayService.Primary(),
+            ac == 1 ? "Corriente" : ac == 0 ? "Batería" : "No disponible",
+            virtualization.Contains("True", StringComparison.OrdinalIgnoreCase) ? "Activa" :
+            virtualization.Contains("False", StringComparison.OrdinalIgnoreCase) ? "No disponible en firmware" : "No disponible");
     }
     public static string? FindConfig()
     {
@@ -72,6 +81,24 @@ public static class WindowsServices
     }
     public static bool BlueStacksRunning() => new[] { "HD-Player", "HD-Agent", "BstkSVC" }
         .Any(name => Process.GetProcessesByName(name).Length > 0);
+    public static void CloseBlueStacks(bool force)
+    {
+        foreach (var name in new[] { "HD-Player", "HD-Agent" })
+            foreach (var process in Process.GetProcessesByName(name))
+                using (process)
+                {
+                    try
+                    {
+                        if (force) process.Kill();
+                        else process.CloseMainWindow();
+                        process.WaitForExit(8000);
+                    }
+                    catch (InvalidOperationException) { }
+                }
+        Run("powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+            "$ErrorActionPreference='Stop'; Get-CimInstance Win32_Service | Where-Object { $_.PathName -match '(?i)[\\\\/]BstkSVC\\.exe' -and $_.State -eq 'Running' } | ForEach-Object { Stop-Service -Name $_.Name -ErrorAction Stop }");
+        if (BlueStacksRunning()) throw new IOException("BlueStacks sigue abierto. Cierre sus ventanas o ejecute la aplicación con permisos suficientes.");
+    }
     public static string Run(string executable, params string[] args)
     {
         var info = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };

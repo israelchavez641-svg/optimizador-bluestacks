@@ -1,59 +1,52 @@
 # Optimizador BlueStacks
 
-Aplicación de escritorio para Windows 10/11 x64 desarrollada con C#, .NET 8 y WPF. Permite revisar y ajustar claves existentes de BlueStacks 5, consultar métricas y restaurar copias.
+Aplicación de escritorio C# y WPF para Windows 10/11 x64. Configura opciones de rendimiento existentes de BlueStacks 5 y ofrece herramientas para Free Fire y Free Fire MAX.
 
-## Funciones
+## Descargar
 
-- Detección de configuración e instancias, con selección manual de archivo.
-- Diagnóstico de CPU, RAM, adaptadores gráficos, pantalla y alimentación.
-- Vista previa de CPU, RAM y FPS por instancia. El modo automático propone valores según los recursos disponibles.
-- Edición avanzada de claves gráficas existentes. Los valores aceptados dependen de la versión de BlueStacks.
-- Preferencia de GPU de alto rendimiento y plan de energía de Windows con copia de los valores previos.
-- Monitor de prioridad, CPU y memoria. En equipos NVIDIA se consultan utilización y temperatura si `nvidia-smi` está disponible.
-- Watchdog opcional de prioridad alta, historial de copias y exportación de registros.
-- Lista de comprobación para Free Fire y Free Fire MAX.
+Descargue `downloads/Optimizador.exe` desde GitHub. Es un ejecutable autónomo de 64 bits con .NET incluido. Windows puede solicitar confirmación al abrir un ejecutable descargado. Revise el código fuente si desea comprobar su contenido.
 
-## Compilar y ejecutar
+## Uso
 
-Instale el SDK de .NET 8 para Windows. Desde esta carpeta ejecute
+1. Abra la aplicación y seleccione la instancia detectada. Si no aparece, seleccione el archivo `bluestacks.conf` desde Inicio.
+2. Pulse **Optimizar todo** para generar una propuesta de CPU, RAM, FPS y resolución. Revise la vista previa en Ajustes.
+3. Use **Cerrar BlueStacks** antes de aplicar. Si el cierre normal falla, la aplicación ofrece un cierre forzado con confirmación. Detener el servicio o escribir la configuración puede requerir ejecutar la aplicación como administrador.
+4. Pulse **Aplicar cambios**. Se guarda una copia previa. En Backups y logs puede restaurarla.
+5. En Monitor puede activar el watchdog, ajustar la preferencia de GPU y elegir un plan de energía. El watchdog restaura prioridad, afinidad y ahorro de energía al desactivarse o al cerrar el reproductor. El plan activado se restaura al cerrar BlueStacks o la aplicación.
+6. En Free Fire, con una instancia que ya tenga ADB disponible, detecte el juego y use las acciones de inicio, compilación ART, animaciones o caché. La limpieza de caché de Android puede afectar otras aplicaciones. Las animaciones originales se guardan antes de modificarse.
+7. Active gráficos Ultra o Máximo y FPS altos dentro del juego cuando estén disponibles.
+
+Las copias se guardan en `%LOCALAPPDATA%\OptimizadorBlueStacks`. Los temporales antiguos se archivan sin borrar datos de usuario. La restauración de temporales recupera la copia más reciente sin sobrescribir archivos existentes.
+
+## Compilar
+
+Instale el SDK de .NET 8 para Windows. Desde la carpeta del proyecto ejecute
 
 ```powershell
 dotnet build -c Release
 dotnet run -c Release
-dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o publish
 ```
 
-El ejecutable publicado queda en `publish\Optimizador.exe`.
-
-Para ejecutar la prueba del editor de configuración
+Prueba del editor de configuración
 
 ```powershell
-dotnet run -c Release -- --self-test
-$LASTEXITCODE
+$p = Start-Process .\bin\Release\net8.0-windows\Optimizador.exe -ArgumentList '--self-test' -Wait -PassThru
+$p.ExitCode
 ```
 
-El código de salida 0 indica éxito. La prueba verifica la conservación del formato y el rechazo de claves inexistentes.
+Un código 0 indica éxito.
 
-## Uso
+## Alcance
 
-1. Abra la aplicación y detecte las instancias. Si hace falta, seleccione `bluestacks.conf`.
-2. Seleccione una instancia y genere la vista previa. Revise las claves y valores en Ajustes.
-3. Cierre BlueStacks completamente antes de aplicar. La aplicación guarda una copia antes de escribir.
-4. Para recuperar valores anteriores, seleccione una copia en Backups y logs y pulse Restaurar.
-5. Active los FPS altos y los gráficos deseados dentro del juego, si están disponibles.
+Los 120 FPS dependen del hardware, la versión de BlueStacks y las opciones que ofrezca el juego. La aplicación no garantiza 120 FPS ni modifica archivos internos del juego. Solo cambia claves presentes en la configuración. Los valores gráficos avanzados dependen de la versión y se introducen manualmente. No habilita acceso ADB ni modifica protecciones de Windows. La temperatura de GPU se muestra cuando `nvidia-smi` está disponible. No se ha validado en una sesión real de Free Fire en este entorno.
 
-Las copias se guardan en la carpeta LocalAppData de la aplicación. El plan de energía activado desde el monitor se restaura al cerrar BlueStacks o la aplicación. Si la aplicación termina inesperadamente, use el historial para recuperar el plan anterior.
-
-## Alcance y limitaciones
-
-La aplicación no garantiza 120 FPS ni elimina límites del juego. La disponibilidad depende del hardware, el monitor, la versión de BlueStacks y el juego. No se han verificado los cambios en una sesión real de Free Fire. Solo se modifican claves presentes en el archivo. Algunas versiones pueden usar nombres distintos.
-
-Esta versión incluye una lista de comprobación del juego. No incluye acciones ADB, limpieza de caché, control de EcoQoS, afinidad de CPU, bandeja del sistema ni diagnóstico de virtualización. El watchdog ajusta la prioridad y no restaura la prioridad del proceso mientras sigue abierto. La aplicación se ejecuta con los permisos del usuario actual y puede mostrar un error si Windows deniega la escritura.
+La aplicación se ejecuta con los permisos del usuario actual. Si Windows deniega una operación, se registra el error. El cierre inesperado de la aplicación puede impedir la restauración automática del plan de energía. En ese caso restaure la copia desde el historial.
 
 ## Estructura
 
-- `Core/` editor de configuración y pruebas.
-- `Models/` modelos de datos.
-- `Services/` detección, cambios y copias.
+- `Core/` editor y prueba de configuración.
+- `Models/` modelos.
+- `Services/` detección, ajustes, Android y copias.
 - `ViewModels/` estado de la interfaz.
-- `MainWindow.xaml` y su código asociado, interfaz y eventos.
+- `MainWindow.xaml` e interfaz asociada.

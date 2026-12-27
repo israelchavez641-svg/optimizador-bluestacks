@@ -52,7 +52,14 @@ public static class ConfigTests
         var updated = doc.Update(new Dictionary<string,string>{{"bst.instance.Nougat64.max_fps","120"}});
         if (updated != original.Replace("\"60\"", "\"120\"")) throw new Exception("Se alteró el formato.");
         try { doc.Update(new Dictionary<string,string>{{"ausente","1"}}); }
-        catch (InvalidDataException) { return; }
+        catch (InvalidDataException)
+        {
+            var mixed = new ConfigDocument("a=\"1\" # nota\nb = \"2\"\n").Update(new Dictionary<string,string>{{"a","3"}});
+            if (mixed != "a=\"3\" # nota\nb = \"2\"\n") throw new Exception("Se alteraron comentarios.");
+            try { new ConfigDocument("a=\"1\"\na=\"2\"\n").Values(); }
+            catch (InvalidDataException) { return; }
+            throw new Exception("Se aceptaron claves duplicadas.");
+        }
         throw new Exception("Se aceptó una clave inexistente.");
     }
 }

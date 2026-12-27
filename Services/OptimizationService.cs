@@ -26,7 +26,7 @@ public static class OptimizationService
         return names.Select(n => new InstanceInfo(n, values.Where(k => k.Key.StartsWith("bst.instance." + n + ".", StringComparison.Ordinal))
             .ToDictionary(k => k.Key, k => k.Value))).ToList();
     }
-    public static List<Difference> Preview(string path, string instance, int cores, int ram, int fps)
+    public static List<Difference> Preview(string path, string instance, int cores, int ram, int fps, bool automatic = false)
     {
         if (!Regex.IsMatch(instance, @"^[\w]+$") || cores < 1 || cores > 64 || ram < 1024 || ram > 65536 || fps is not (60 or 90 or 120 or 240))
             throw new ArgumentException("Valores de configuración inválidos.");
@@ -43,6 +43,18 @@ public static class OptimizationService
         Add(prefix + "enable_high_fps", fps > 60 ? "1" : "0");
         Add(prefix + "enable_vsync", "0");
         Add("bst.enable_high_fps", fps > 60 ? "1" : "0");
+        if (automatic && DisplayService.PrimaryMode() is { } display && display.Width > 0 && display.Height > 0)
+        {
+            double scale = Math.Min(1, Math.Min(1920.0 / display.Width, 1080.0 / display.Height));
+            string width = (Math.Max(2, (int)(display.Width * scale) / 2 * 2)).ToString();
+            string height = (Math.Max(2, (int)(display.Height * scale) / 2 * 2)).ToString();
+            foreach (var scope in new[] { prefix, "bst." })
+            {
+                Add(scope + "fb_width", width);
+                Add(scope + "fb_height", height);
+                Add(scope + "dpi", display.Width >= 1920 ? "240" : "160");
+            }
+        }
         return changes;
     }
     public static BackupInfo Apply(string path, List<Difference> preview)

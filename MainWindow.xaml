@@ -35,27 +35,41 @@
           <WrapPanel><Button Content="Cargar claves" Click="LoadAdvanced"/></WrapPanel>
           <ComboBox ItemsSource="{Binding AdvancedKeys}" SelectedItem="{Binding AdvancedKey}" Padding="6"/>
           <TextBox Text="{Binding AdvancedValue, UpdateSourceTrigger=PropertyChanged}"/>
-          <WrapPanel><Button Content="Vista previa" Click="Preview"/><Button Content="Aplicar cambios" Click="Apply"/></WrapPanel>
+          <WrapPanel><Button Content="Vista previa" Click="Preview"/><Button Content="Cerrar BlueStacks" Click="CloseBlueStacks"/><Button Content="Aplicar cambios" Click="Apply"/></WrapPanel>
           <TextBox Text="{Binding Diff}" IsReadOnly="True" AcceptsReturn="True" Height="170" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
         </StackPanel></ScrollViewer>
       </TabItem>
       <TabItem Header="Free Fire">
-        <StackPanel Margin="18" Background="#202735">
+        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="18" Background="#202735" IsEnabled="{Binding AndroidReady}">
           <TextBlock Text="Ajustes dentro del juego" FontSize="21" FontWeight="SemiBold"/>
+          <TextBlock Text="Instancia seleccionada en Inicio"/>
+          <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding Instance}" Padding="6"/>
+          <TextBlock Text="{Binding AndroidState}" TextWrapping="Wrap"/>
+          <Button Content="Detectar juegos" HorizontalAlignment="Left" Click="DetectGames"/>
+          <ComboBox ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}" Padding="6"/>
+          <WrapPanel><Button Content="Abrir juego" Click="LaunchGame"/><Button Content="Optimizar ART" Click="CompileGame"/></WrapPanel>
+          <WrapPanel><Button Content="Desactivar animaciones" Click="DisableAnimations"/><Button Content="Restaurar animaciones" Click="RestoreAnimations"/></WrapPanel>
+          <Button Content="Liberar caché Android" HorizontalAlignment="Left" Click="TrimCache"/>
+          <TextBlock Text="ADB debe estar disponible previamente en la instancia. La limpieza puede afectar cachés de otras aplicaciones." TextWrapping="Wrap"/>
           <TextBlock Text="Comprueba estas opciones en Free Fire o Free Fire MAX." TextWrapping="Wrap"/>
           <CheckBox Content="Gráficos en Ultra o Máximo, si está disponible"/>
           <CheckBox Content="FPS altos activados"/>
           <CheckBox Content="Frecuencia del monitor comprobada"/>
           <TextBlock Text="La disponibilidad de 120 FPS depende de la versión del juego, el perfil y el hardware." TextWrapping="Wrap" Margin="4,12"/>
-        </StackPanel>
+        </StackPanel></ScrollViewer>
       </TabItem>
       <TabItem Header="Monitor">
         <StackPanel Margin="18" Background="#202735">
           <TextBlock Text="Monitor en tiempo real" FontSize="21" FontWeight="SemiBold"/>
           <TextBlock Text="{Binding Metrics}" TextWrapping="Wrap" Margin="4,12"/>
           <CheckBox Content="Modo Watchdog · prioridad alta" Checked="WatchdogOn" Unchecked="WatchdogOff"/>
+          <CheckBox Content="Ajustar ahorro de energía del proceso" IsChecked="{Binding TunePower}"/>
+          <CheckBox Content="Activar plan de alto rendimiento al iniciar BlueStacks" IsChecked="{Binding WatchPower}"/>
+          <TextBlock Text="Afinidad opcional · número de hilos, 0 conserva la original"/>
+          <TextBox Text="{Binding Affinity, UpdateSourceTrigger=PropertyChanged}"/>
           <TextBlock Text="El monitor comprueba BlueStacks cada dos segundos."/>
           <WrapPanel><Button Content="GPU de alto rendimiento" Click="Gpu"/><Button Content="Plan de alto rendimiento" Click="Power"/></WrapPanel>
+          <WrapPanel><Button Content="Plan máximo rendimiento" Click="UltimatePower"/><Button Content="Liberar memoria secundaria" Click="TrimMemory"/></WrapPanel>
         </StackPanel>
       </TabItem>
       <TabItem Header="Backups y logs">
@@ -64,6 +78,7 @@
             <TextBlock Text="Historial de copias" FontSize="21" FontWeight="SemiBold"/>
             <ListBox ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}" DisplayMemberPath="Created" Height="95"/>
             <WrapPanel><Button Content="Restaurar selección" Click="Restore"/><Button Content="Actualizar" Click="RefreshBackups"/><Button Content="Exportar log" Click="Export"/></WrapPanel>
+            <WrapPanel><Button Content="Archivar temporales antiguos" Click="CleanTemp"/><Button Content="Restaurar temporales" Click="RestoreTemp"/></WrapPanel>
           </StackPanel>
           <TextBox Text="{Binding Log}" IsReadOnly="True" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
         </DockPanel>
